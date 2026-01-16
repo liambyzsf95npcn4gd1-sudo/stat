@@ -1,0 +1,8 @@
+body { font-family: sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+.container { display: flex; gap: 20px; }
+.task-list { width: 40%; }
+.task-detail { width: 60%; border-left: 1px solid #ccc; padding-left: 20px; }
+.suggestion-box { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-top: 20px; border: 1px solid #ddd; }
+.reference { font-size: 0.9em; color: #666; margin-top: 5px; border-left: 3px solid #007bff; padding-left: 10px; }
+.card { border: 1px solid #eee; padding: 10px; margin-bottom: 10px; border-radius: 4px; cursor: pointer; }
+.card:hover { background: #f0f0f0; }

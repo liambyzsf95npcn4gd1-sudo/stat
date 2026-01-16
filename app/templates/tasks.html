@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="task-list">
+        <h3>Tasks</h3>
+        <form action="/tasks/new" method="post" style="margin-bottom: 20px; padding: 10px; background: #eee;">
+            <input type="text" name="title" placeholder="Task Title" required style="width: 100%; margin-bottom: 5px;">
+            <textarea name="description" placeholder="Description" style="width: 100%;"></textarea>
+            <button type="submit">Create Task</button>
+        </form>
+
+        <div id="list">
+            {% for task in tasks %}
+            <div class="card"
+                 hx-get="/tasks/{{ task.id }}"
+                 hx-target="#detail-pane"
+                 hx-swap="innerHTML">
+                <strong>{{ task.title }}</strong><br>
+                <small>{{ task.status }}</small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="task-detail" id="detail-pane">
+        <p style="color: #888; text-align: center; margin-top: 50px;">Select a task to view details</p>
+    </div>
+</div>
+{% endblock %}

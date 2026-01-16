@@ -1,0 +1,78 @@
+<div style="padding: 20px;">
+    <h2>{{ task.title }}</h2>
+    <p>{{ task.description }}</p>
+    <div style="font-size: 0.8em; color: #666;">
+        Status: {{ task.status }} | ID: {{ task.id }}
+    </div>
+
+    <hr>
+
+    <!-- AI Suggestions -->
+    <div style="margin-bottom: 20px;">
+        <button hx-get="/api/tasks/{{ task.id }}/suggestions"
+                hx-target="#ai-suggestions"
+                hx-swap="innerHTML"
+                hx-indicator="#loading">
+            Get AI Suggestions
+        </button>
+        <span id="loading" class="htmx-indicator" style="display:none;">Thinking...</span>
+    </div>
+
+    <div id="ai-suggestions" class="suggestion-box">
+        <!-- Suggestions will appear here -->
+        <p style="color: #888;">No suggestions yet.</p>
+    </div>
+
+    <hr>
+
+    <!-- Ingest Knowledge -->
+    <h3>Add Knowledge</h3>
+    <form hx-post="/api/ingest"
+          hx-encoding="multipart/form-data"
+          hx-target="#ingest-result">
+        <input type="file" name="file" required>
+        <button type="submit">Upload & Ingest</button>
+    </form>
+    <div id="ingest-result"></div>
+
+</div>
+
+<!-- Template for Suggestion Response (Client-side rendering not ideal with HTML response,
+     but our API returns JSON. HTMX expects HTML usually.
+     I should probably create a partial template for the suggestion response
+     OR use client-side JS to parse JSON.
+     For MVP/HTMX, it's better if the endpoint returns HTML fragment.
+     But I made the API return JSON.
+
+     Solution:
+     1. Create a new endpoint in `pages.py` that returns HTML partial for suggestions.
+     2. Call that instead.
+-->
+<script>
+    // Simple script to handle JSON response if we stick to API
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        if (evt.detail.elt.getAttribute('hx-get') && evt.detail.elt.getAttribute('hx-get').includes('/suggestions')) {
+            if (evt.detail.successful) {
+                const data = JSON.parse(evt.detail.xhr.responseText);
+                const container = document.getElementById('ai-suggestions');
+
+                let refsHtml = '';
+                if (data.references && data.references.length > 0) {
+                    refsHtml = '<h4>References:</h4>';
+                    data.references.forEach(ref => {
+                        refsHtml += `<div class="reference">
+                            <strong>${ref.original_name}</strong> (Confidence: ${ref.distance.toFixed(4)})<br>
+                            <small>${ref.snippet.substring(0, 100)}...</small>
+                        </div>`;
+                    });
+                }
+
+                container.innerHTML = `
+                    <h4>AI Suggestion (Confidence: ${data.confidence_score})</h4>
+                    <div style="white-space: pre-wrap;">${data.summary}</div>
+                    ${refsHtml}
+                `;
+            }
+        }
+    });
+</script>

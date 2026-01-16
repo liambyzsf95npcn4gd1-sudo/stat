@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlmodel
+chromadb
+google-generativeai
+jinja2
+python-multipart
+pydantic-settings
+aiofiles
